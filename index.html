@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ماتریس تصمیم‌گیری وزن‌دار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic&amp;display=swap" rel="stylesheet">
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Noto Sans Arabic", sans-serif;
+        line-height: 1.6;
+        color: #1f2933;
+        background: #f6f8fb;
+      }
+
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        font-size: 20px;
+      }
+
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        line-height: 1.25;
+      }
+
+      .intro {
+        margin: 0 0 24px;
+        color: #52606d;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      table {
+        direction: rtl;
+        width: 100%;
+        min-width: 760px;
+        table-layout: fixed;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #ffffff;
+        border-top: none;
+      }
+
+      caption {
+        padding: 16px;
+        text-align: right;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      th,
+      td {
+        unicode-bidi: plaintext;
+        padding: 14px;
+        border: none;
+        border-bottom: 1px dotted #ddd;
+        text-align: center;
+        vertical-align: middle;
+        transition: background-color 0.2s ease;
+      }
+
+      th:first-child,
+      td:first-child {
+        width: 60%;
+      }
+
+      th:nth-child(2),
+      td:nth-child(2),
+      th:nth-child(3),
+      td:nth-child(3) {
+        width: 20%;
+      }
+
+      th {
+        background-color: #3f51b5;
+        color: #ffffff;
+        font-weight: 700;
+      }
+
+      thead th:first-child {
+        border-top-right-radius: 12px;
+      }
+
+      thead th:last-child {
+        border-top-left-radius: 12px;
+      }
+
+      tbody tr:nth-child(odd) {
+        background-color: #f9f9f9;
+      }
+
+      tbody tr:nth-child(even) {
+        background-color: #e3f2fd;
+      }
+
+      tbody tr:hover {
+        position: relative;
+        z-index: 1;
+        background-color: #c5cae9;
+        box-shadow: 0 0 0 0 rgba(63, 81, 181, 0.3);
+        transition: background-color 0.5s ease, box-shadow 0.5s ease;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      tbody tr:last-child td:first-child {
+        border-bottom-right-radius: 12px;
+      }
+
+      tbody tr:last-child td:last-child {
+        border-bottom-left-radius: 12px;
+      }
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font: inherit;
+        color: #1f2933;
+        background: #ffffff;
+      }
+
+      input:focus {
+        border-color: #2563eb;
+        outline: 3px solid #bfdbfe;
+      }
+
+      .number-field {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .number-field input {
+        max-width: 6rem;
+        text-align: left;
+        direction: ltr;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: 60% 20% 20%;
+        gap: 0;
+        margin-top: 16px;
+      }
+
+      .summary-item:first-child {
+        grid-column: 2;
+      }
+
+      .summary-item:last-child {
+        grid-column: 3;
+      }
+
+      .summary-item {
+        padding: 14px 16px;
+        border: 1px solid #d8dee8;
+        background: #ffffff;
+        text-align: center;
+      }
+
+      .summary-item:first-child {
+        border-radius: 0 8px 8px 0;
+      }
+
+      .summary-item:last-child {
+        border-right: 0;
+        border-radius: 8px 0 0 8px;
+      }
+
+      .summary-item span {
+        display: block;
+        color: #52606d;
+        font-size: 0.925rem;
+      }
+
+      .summary-item strong {
+        display: block;
+        margin-top: 4px;
+        direction: ltr;
+        font-size: 1.25rem;
+        text-align: center;
+      }
+
+      .formula {
+        margin-top: 14px;
+        color: #52606d;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 720px) {
+        body {
+          padding: 24px 12px;
+        }
+
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-item:first-child,
+        .summary-item:last-child {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 style="padding-bottom: 20px;">ماتریس تصمیم‌گیری وزن‌دار</h1>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">معیار</th>
+              <th scope="col">وزن</th>
+              <th scope="col">مهندسی نرم‌افزار</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <label>
+                  <span class="visually-hidden">معیار اول</span>
+                  <input type="text" value="علاقه" aria-label="معیار اول">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">وزن علاقه</span>
+                  <input type="text" class="weight-input" value="۵" pattern="[0-9۰-۹٠-٩]*" aria-label="وزن علاقه">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">درصد علاقه</span>
+                  <input type="text" class="percentage-input" value="۹۰" pattern="[0-9۰-۹٠-٩]*" aria-label="درصد علاقه">
+                  <span aria-hidden="true">٪</span>
+                </label>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <label>
+                  <span class="visually-hidden">معیار دوم</span>
+                  <input type="text" value="بازار کار و آینده صنعت" aria-label="معیار دوم">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">وزن بازار کار و آینده صنعت</span>
+                  <input type="text" class="weight-input" value="۴" pattern="[0-9۰-۹٠-٩]*" aria-label="وزن بازار کار و آینده صنعت">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">درصد بازار کار و آینده صنعت</span>
+                  <input type="text" class="percentage-input" value="۵۰" pattern="[0-9۰-۹٠-٩]*" aria-label="درصد بازار کار و آینده صنعت">
+                  <span aria-hidden="true">٪</span>
+                </label>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <label>
+                  <span class="visually-hidden">معیار سوم</span>
+                  <input type="text" value="مهارت‌های مشترک و قدرت تغییر مسیر" aria-label="معیار سوم">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">وزن مهارت‌های مشترک و قدرت تغییر مسیر</span>
+                  <input type="text" class="weight-input" value="۳" pattern="[0-9۰-۹٠-٩]*" aria-label="وزن مهارت‌های مشترک و قدرت تغییر مسیر">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">درصد مهارت‌های مشترک و قدرت تغییر مسیر</span>
+                  <input type="text" class="percentage-input" value="۶۰" pattern="[0-9۰-۹٠-٩]*" aria-label="درصد مهارت‌های مشترک و قدرت تغییر مسیر">
+                  <span aria-hidden="true">٪</span>
+                </label>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <label>
+                  <span class="visually-hidden">معیار چهارم</span>
+                  <input type="text" value="سبک زندگی" aria-label="معیار چهارم">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">وزن سبک زندگی</span>
+                  <input type="text" class="weight-input" value="۱" pattern="[0-9۰-۹٠-٩]*" aria-label="وزن سبک زندگی">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">درصد سبک زندگی</span>
+                  <input type="text" class="percentage-input" value="۷۰" pattern="[0-9۰-۹٠-٩]*" aria-label="درصد سبک زندگی">
+                  <span aria-hidden="true">٪</span>
+                </label>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <label>
+                  <span class="visually-hidden">معیار پنجم</span>
+                  <input type="text" value="دانشگاه و کیفیت آموزش" aria-label="معیار پنجم">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">وزن دانشگاه و کیفیت آموزش</span>
+                  <input type="text" class="weight-input" value="۳" pattern="[0-9۰-۹٠-٩]*" aria-label="وزن دانشگاه و کیفیت آموزش">
+                </label>
+              </td>
+              <td>
+                <label class="number-field">
+                  <span class="visually-hidden">درصد دانشگاه و کیفیت آموزش</span>
+                  <input type="text" class="percentage-input" value="۷۰" pattern="[0-9۰-۹٠-٩]*" aria-label="درصد دانشگاه و کیفیت آموزش">
+                  <span aria-hidden="true">٪</span>
+                </label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section class="summary" aria-live="polite">
+        <div class="summary-item">
+          <span>جمع وزن‌ها</span>
+          <strong id="weight-total">۱۶</strong>
+        </div>
+        <div class="summary-item">
+          <span>🎯 نتیجه نهایی</span>
+          <strong id="final-score">۶۹.۴٪</strong>
+        </div>
+      </section>
+
+      <p class="formula">فرمول: نتیجه نهایی = مجموع «درصد × وزن» تقسیم بر مجموع وزن‌ها.</p>
+    </main>
+
+      <script>
+      const rows = document.querySelectorAll("tbody tr");
+      const weightTotalOutput = document.querySelector("#weight-total");
+      const finalScoreOutput = document.querySelector("#final-score");
+
+      const persianDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+      const arabicDigits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+      function toEnglishDigits(value) {
+        return String(value)
+          .replace(/[۰-۹]/g, (digit) => persianDigits.indexOf(digit))
+          .replace(/[٠-٩]/g, (digit) => arabicDigits.indexOf(digit))
+          .replace(/٫/g, ".");
+      }
+
+      function toPersianDigits(value) {
+        return String(value)
+          .replace(/\d/g, (digit) => persianDigits[Number(digit)])
+          .replace(/%/g, "٪");
+      }
+
+      function readNumber(input) {
+        const normalizedValue = toEnglishDigits(input.value).replace(/[^\d.]/g, "");
+        return Number(normalizedValue || 0);
+      }
+
+      function normalizeInputDigits(input) {
+        const selectionStart = input.selectionStart;
+        input.value = toPersianDigits(input.value);
+
+        if (selectionStart !== null) {
+          input.setSelectionRange(selectionStart, selectionStart);
+        }
+      }
+
+      function updateMatrix() {
+        let weightTotal = 0;
+        let weightedTotal = 0;
+
+        rows.forEach((row) => {
+          const percentage = readNumber(row.querySelector(".percentage-input"));
+          const weight = readNumber(row.querySelector(".weight-input"));
+          const weightedScore = percentage * weight;
+
+          weightTotal += weight;
+          weightedTotal += weightedScore;
+        });
+
+        const finalScore = weightTotal > 0 ? weightedTotal / weightTotal : 0;
+
+        weightTotalOutput.textContent = toPersianDigits(weightTotal.toLocaleString("en-AU"));
+        finalScoreOutput.textContent = toPersianDigits(`${finalScore.toFixed(1)}%`);
+      }
+
+      rows.forEach((row) => {
+        row.querySelectorAll("input").forEach((input) => {
+          input.addEventListener("input", () => {
+            if (input.classList.contains("percentage-input") || input.classList.contains("weight-input")) {
+              normalizeInputDigits(input);
+            }
+
+            updateMatrix();
+          });
+        });
+      });
+
+      updateMatrix();
+    </script>
+  </body>
+</html>
